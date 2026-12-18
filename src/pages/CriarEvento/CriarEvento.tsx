@@ -256,8 +256,8 @@ function CriarEvento() {
         taxaServico: serviceFee,
         quantidadeTotal: quantity,
         limitePorCompra: purchaseLimit,
-        inicioVendas: ticket.salesStart || null,
-        fimVendas: ticket.salesEnd || null,
+        inicioVendas: ticket.salesStart ? `${ticket.salesStart}T00:00:00` : null,
+        fimVendas: ticket.salesEnd ? `${ticket.salesEnd}T23:59:59` : null,
       })
     }
 
