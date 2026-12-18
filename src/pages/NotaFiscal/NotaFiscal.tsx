@@ -99,9 +99,12 @@ function NotaFiscal() {
   const parsedDiscountCents = /^\d+$/.test(discountCents) ? Number(discountCents) : 0
   const discount = Math.min(parsedDiscountCents / 100, subtotal)
   const total = subtotal - discount + serviceFee
+  const isConverted = reservation?.status === 'CONVERTIDA'
   const isExpired = reservation
-    ? reservation.status !== 'ATIVA' || new Date(reservation.expiraEm).getTime() <= Date.now()
+    ? !isConverted
+      && (reservation.status !== 'ATIVA' || new Date(reservation.expiraEm).getTime() <= Date.now())
     : false
+  const statusLabel = isConverted ? 'Confirmada' : (isExpired ? 'Expirada' : 'Ativa')
   const qrValue = reservation
     ? JSON.stringify({
       tipo: 'comprovante-demonstrativo-de-reserva',
@@ -180,7 +183,7 @@ function NotaFiscal() {
       writeText(`Código: ${code}`)
       writeText(`Criada em: ${formatDate(reservation.criadaEm)}`)
       writeText(`Expira em: ${formatDate(reservation.expiraEm)}`)
-      writeText(`Status: ${isExpired ? 'Expirada' : 'Ativa'}`)
+      writeText(`Status: ${statusLabel}`)
       writeText('Pagamento: não realizado')
 
       writeSectionTitle('Participante')
@@ -364,7 +367,7 @@ function NotaFiscal() {
                       </LabeledValue>
                       <LabeledValue label="Status:">
                         <StatusBadge variant={isExpired ? 'danger' : 'success'}>
-                          {isExpired ? 'Expirada' : 'Ativa'}
+                          {statusLabel}
                         </StatusBadge>
                       </LabeledValue>
                     </div>
