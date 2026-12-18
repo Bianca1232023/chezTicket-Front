@@ -184,7 +184,7 @@ function NotaFiscal() {
       writeText(`Criada em: ${formatDate(reservation.criadaEm)}`)
       writeText(`Expira em: ${formatDate(reservation.expiraEm)}`)
       writeText(`Status: ${statusLabel}`)
-      writeText('Pagamento: não realizado')
+      writeText(`Pagamento: ${isConverted ? 'realizado' : 'não realizado'}`)
 
       writeSectionTitle('Participante')
       writeText(profile.usuario.nome)
@@ -357,7 +357,7 @@ function NotaFiscal() {
                         {code}
                       </LabeledValue>
                       <LabeledValue label="Pagamento:">
-                        Não realizado
+                        {isConverted ? 'Realizado' : 'Não realizado'}
                       </LabeledValue>
                       <LabeledValue label="Criada em:" muted>
                         {formatDate(reservation.criadaEm)}
