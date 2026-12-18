@@ -108,6 +108,7 @@ function PedidoSucesso() {
     try {
       const atualizado = await pedidoService.solicitarReembolso(pedido.id, 'DESISTENCIA')
       setPedido(atualizado)
+      setIngressos(await pedidoService.listarIngressos(atualizado.id))
     } catch (reason) {
       setRefundError(reason instanceof Error ? reason.message : 'Não foi possível solicitar o reembolso.')
     } finally {
