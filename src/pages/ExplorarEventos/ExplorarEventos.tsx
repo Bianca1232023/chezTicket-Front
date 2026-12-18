@@ -11,7 +11,7 @@ import Icon from '../../components/Icon/Icon'
 import { useEventDetails } from '../../hooks/useEventDetails'
 import { useCategories } from '../../hooks/useCategories'
 import { useEvents } from '../../hooks/useEvents'
-import { routeHref } from '../../hooks/useRoute'
+import { routeHref, useRouteParam } from '../../hooks/useRoute'
 import type { ApiEventSession, ApiEventSummary } from '../../types/api'
 import heroImage from '../../assets/explorar/hero-palco.png'
 import techweekImage from '../../assets/explorar/techweek.png'
@@ -163,7 +163,8 @@ function ExploreEventCard({
 
 function ExplorarEventos() {
   const [selectedCategory, setSelectedCategory] = useState('all')
-  const [search, setSearch] = useState('')
+  const initialSearch = useRouteParam('busca')
+  const [search, setSearch] = useState(initialSearch)
   const eventsQuery = useEvents({ status: 'PUBLICADO' })
   const categoriesQuery = useCategories()
   const categories = categoriesQuery.data ?? []

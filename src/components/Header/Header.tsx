@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import logo from '../../assets/chezticket-logo.png'
 import { useAuth } from '../../context/AuthContext'
 import { navigate, routeHref } from '../../hooks/useRoute'
@@ -41,6 +41,15 @@ function Header({ active, searchValue, onSearchChange }: HeaderProps) {
     }
   }
 
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    // Em páginas que já filtram ao digitar (ex.: Explorar), a busca via Header
+    // não navega — o próprio onSearchChange já atualiza a lista em tempo real.
+    if (onSearchChange) return
+    const query = searchInputValue.trim()
+    navigate('explorar', query ? { busca: query } : undefined)
+  }
+
   return (
     <header className="header">
       <a className="header__logo" href={routeHref('home')}>
@@ -63,7 +72,7 @@ function Header({ active, searchValue, onSearchChange }: HeaderProps) {
       <form
         className="header__search"
         role="search"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={handleSearchSubmit}
       >
         <Icon name="search" className="header__search-icon" />
         <input
