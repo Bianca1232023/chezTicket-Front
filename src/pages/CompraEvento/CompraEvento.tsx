@@ -312,6 +312,11 @@ function CompraEvento() {
               }
               ctaHref={routeHref('compra', { eventoId: eventId, sessaoId: sessionId })}
               ctaDisabled={isSubmitting || selectedTickets.length === 0}
+              ctaDisabledHint={
+                selectedTickets.length === 0
+                  ? 'Selecione a quantidade de pelo menos um ingresso para continuar.'
+                  : undefined
+              }
               onCtaClick={() => void reserve()}
               note={
                 willChargeOnline

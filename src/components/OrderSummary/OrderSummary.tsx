@@ -22,6 +22,7 @@ type OrderSummaryProps = {
   note: string
   onCtaClick?: () => void
   ctaDisabled?: boolean
+  ctaDisabledHint?: string
 }
 
 function OrderSummary({
@@ -38,6 +39,7 @@ function OrderSummary({
   note,
   onCtaClick,
   ctaDisabled = false,
+  ctaDisabledHint,
 }: OrderSummaryProps) {
   return (
     <section className="order-summary">
@@ -69,10 +71,16 @@ function OrderSummary({
       ) : (
         <LinkButton href={ctaHref}>{ctaLabel}</LinkButton>
       )}
-      <p className="order-summary__note">
-        <Icon name="lock" className="order-summary__note-icon" />
-        {note}
-      </p>
+      {ctaDisabled && ctaDisabledHint ? (
+        <p className="order-summary__note order-summary__note--warning" role="status">
+          {ctaDisabledHint}
+        </p>
+      ) : (
+        <p className="order-summary__note">
+          <Icon name="lock" className="order-summary__note-icon" />
+          {note}
+        </p>
+      )}
     </section>
   )
 }
