@@ -120,6 +120,8 @@ function Perfil() {
     : 'meus-ingressos'
   const [activeTab, setActiveTab] = useState(tabFromRoute)
   const [deletingEventId, setDeletingEventId] = useState<number | null>(null)
+  const [cancelingEventId, setCancelingEventId] = useState<number | null>(null)
+  const [endingEventId, setEndingEventId] = useState<number | null>(null)
   const [eventActionError, setEventActionError] = useState<string | null>(null)
   const [eventActionMessage, setEventActionMessage] = useState<string | null>(null)
   const [pedidos, setPedidos] = useState<ApiPedido[]>([])
@@ -196,6 +198,50 @@ function Perfil() {
     }
   }
 
+  const cancelEvent = async (id: number, title: string) => {
+    if (!window.confirm(
+      `Cancelar o evento "${title}"? Ele deixa de ser vendido, mas pedidos e ingressos já emitidos não são estornados automaticamente. Esta ação não pode ser desfeita.`,
+    )) {
+      return
+    }
+
+    setCancelingEventId(id)
+    setEventActionError(null)
+    setEventActionMessage(null)
+    try {
+      await eventService.cancel(id)
+      setEventActionMessage('Evento cancelado.')
+      refetch()
+    } catch (reason) {
+      setEventActionError(
+        reason instanceof Error ? reason.message : 'Não foi possível cancelar o evento.',
+      )
+    } finally {
+      setCancelingEventId(null)
+    }
+  }
+
+  const endEvent = async (id: number, title: string) => {
+    if (!window.confirm(`Encerrar o evento "${title}"? Ele para de vender novos ingressos.`)) {
+      return
+    }
+
+    setEndingEventId(id)
+    setEventActionError(null)
+    setEventActionMessage(null)
+    try {
+      await eventService.end(id)
+      setEventActionMessage('Evento encerrado.')
+      refetch()
+    } catch (reason) {
+      setEventActionError(
+        reason instanceof Error ? reason.message : 'Não foi possível encerrar o evento.',
+      )
+    } finally {
+      setEndingEventId(null)
+    }
+  }
+
   const reservations = groupReservations(data?.reservas ?? [])
   const currentReservations = reservations.filter(isCurrentReservation)
   const invoiceRows = reservations.map((reservation) => ({
@@ -259,6 +305,18 @@ function Perfil() {
                       href={routeHref('evento', { id: event.id })}
                       onDelete={() => void deleteEvent(event.id, event.titulo)}
                       isDeleting={deletingEventId === event.id}
+                      onCancel={
+                        event.status === 'PUBLICADO' || event.status === 'ESGOTADO' || event.status === 'RASCUNHO'
+                          ? () => void cancelEvent(event.id, event.titulo)
+                          : undefined
+                      }
+                      isCanceling={cancelingEventId === event.id}
+                      onEnd={
+                        event.status === 'PUBLICADO' || event.status === 'ESGOTADO'
+                          ? () => void endEvent(event.id, event.titulo)
+                          : undefined
+                      }
+                      isEnding={endingEventId === event.id}
                     />
                   ))}
                 </div>

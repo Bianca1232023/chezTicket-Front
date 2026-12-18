@@ -42,6 +42,12 @@ export const eventService = {
   publish: (id: number) =>
     apiPostEmpty<ApiEvent>(`/eventos/${encodeURIComponent(id)}/publicacao`),
 
+  cancel: (id: number) =>
+    apiPostEmpty<ApiEvent>(`/eventos/${encodeURIComponent(id)}/cancelamento`),
+
+  end: (id: number) =>
+    apiPostEmpty<ApiEvent>(`/eventos/${encodeURIComponent(id)}/encerramento`),
+
   remove: (id: number) =>
     apiDeleteEmpty(`/eventos/${encodeURIComponent(id)}`),
 }

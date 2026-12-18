@@ -11,6 +11,10 @@ type ProfileEventCardProps = {
   href?: string
   onDelete?: () => void
   isDeleting?: boolean
+  onCancel?: () => void
+  isCanceling?: boolean
+  onEnd?: () => void
+  isEnding?: boolean
 }
 
 function ProfileEventCard({
@@ -23,6 +27,10 @@ function ProfileEventCard({
   href,
   onDelete,
   isDeleting = false,
+  onCancel,
+  isCanceling = false,
+  onEnd,
+  isEnding = false,
 }: ProfileEventCardProps) {
   const content = (
     <>
@@ -49,6 +57,8 @@ function ProfileEventCard({
     </>
   )
 
+  const hasLifecycleActions = Boolean(onCancel || onEnd)
+
   return (
     <article className="profile-event-card">
       {href ? (
@@ -67,6 +77,25 @@ function ProfileEventCard({
         >
           <Icon name="trash" />
         </button>
+      )}
+      {hasLifecycleActions && (
+        <div className="profile-event-card__lifecycle">
+          {onEnd && (
+            <button type="button" disabled={isEnding} onClick={onEnd}>
+              {isEnding ? 'Encerrando...' : 'Encerrar'}
+            </button>
+          )}
+          {onCancel && (
+            <button
+              className="profile-event-card__lifecycle-danger"
+              type="button"
+              disabled={isCanceling}
+              onClick={onCancel}
+            >
+              {isCanceling ? 'Cancelando...' : 'Cancelar evento'}
+            </button>
+          )}
+        </div>
       )}
     </article>
   )
