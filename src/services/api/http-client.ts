@@ -74,6 +74,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       } catch {
         throw new ApiError('A API retornou uma resposta inválida.', response.status)
       }
+    } else if (response.ok) {
+      // Uma resposta de sucesso sem corpo JSON nunca é esperada desta API — nesses casos
+      // o proxy reverso engoliu o erro original (ex.: 404) e serviu o HTML do front-end no
+      // lugar. Trata como falha em vez de seguir com dados inexistentes (undefined/NaN).
+      throw new ApiError('A API retornou uma resposta inválida.', response.status)
     } else {
       payload = bodyText
     }
